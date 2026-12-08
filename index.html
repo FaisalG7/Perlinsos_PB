@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Monitoring Pencapaian Perlinsos — Kecamatan Padang Barat</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js & Chart.js DataLabels Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#0f2942',
+                            900: '#091b2e',
+                        },
+                        emerald: {
+                            500: '#10b981',
+                            600: '#059669',
+                        },
+                        teal: {
+                            600: '#0d9488',
+                            700: '#0f766e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-teal-600 selection:text-white">
+
+    <!-- Top Navigation / Hero Header -->
+    <header class="bg-gradient-to-r from-navy-900 via-navy-800 to-teal-700 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-teal-200 text-xs font-medium mb-3 backdrop-blur-sm">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Laporan Capaian Visual &bull; Publikasi Terbatas
+                    </div>
+                    <h1 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+                        Dashboard Monitoring Pencapaian Perlinsos
+                    </h1>
+                    <p class="mt-1.5 text-slate-200 text-sm sm:text-base font-medium flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span>Kecamatan Padang Barat, Kota Padang</span>
+                        <span class="hidden sm:inline text-teal-300">&bull;</span>
+                        <span id="periodeHeaderLabel" class="inline-flex items-center gap-1.5 text-teal-200">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            Periode Data: 3 – 7 Desember 2026
+                        </span>
+                    </p>
+                </div>
+
+                <!-- Realtime Status & Controls -->
+                <div class="self-start md:self-center flex flex-col sm:items-end gap-2">
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 flex items-center gap-3">
+                        <div class="flex items-center gap-2">
+                            <span id="liveIndicatorDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <div class="text-left">
+                                <p id="liveStatusText" class="text-xs font-bold text-white leading-tight">Menghubungkan Live...</p>
+                                <p id="lastUpdatedText" class="text-[11px] text-teal-200 leading-tight mt-0.5">Auto-refresh tiap 30 dtk</p>
+                            </div>
+                        </div>
+                        <button id="manualRefreshBtn" type="button" title="Perbarui Data Sekarang" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                            <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                            <span class="hidden sm:inline">Refresh</span>
+                        </button>
+                    </div>
+
+                    <!-- Tombol Panduan Cara Mengaktifkan Realtime -->
+                    <button id="toggleGuideBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium text-teal-200 hover:text-white transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>Cara Mengaktifkan Realtime</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Collapsible Panduan Realtime Info Box -->
+            <div id="realtimeGuideBox" class="hidden mt-5 bg-navy-900/80 border border-teal-400/30 rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-slate-200 backdrop-blur-md">
+                <div class="flex items-start justify-between gap-4">
+                    <div class="space-y-2">
+                        <h4 class="font-display font-bold text-white flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 text-xs">Panduan Sinkronisasi</span>
+                            Agar Grafik Otomatis Update Saat Google Sheet Diedit:
+                        </h4>
+                        <ol class="list-decimal list-inside space-y-1 text-slate-300 leading-relaxed">
+                            <li>Buka file Google Spreadsheet sumber data Anda.</li>
+                            <li>Klik tombol <strong class="text-white">Bagikan (Share)</strong> di pojok kanan atas.</li>
+                            <li>Pada bagian <strong class="text-white">Akses umum (General access)</strong>, ubah dari <em>Dibatasi</em> menjadi <strong class="text-emerald-300">"Siapa saja yang memiliki link" (Anyone with the link)</strong> dengan peran <strong class="text-white">Pelihat (Viewer)</strong>.</li>
+                            <li>Dashboard ini otomatis menarik pembaruan setiap <strong class="text-white">30 detik</strong> tanpa menampilkan tabel data mentah kepada pengunjung.</li>
+                        </ol>
+                    </div>
+                    <button id="closeGuideBtn" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer" aria-label="Tutup panduan">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 pb-14">
+
+        <!-- 4 KPI Summary Cards -->
+        <section aria-label="Ringkasan Indikator Utama" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+            <!-- KPI 1: Total Closing -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-shadow relative overflow-hidden">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Keseluruhan Closing</p>
+                        <h2 id="kpiTotalClosing" class="font-display text-3xl sm:text-4xl font-extrabold text-navy-900 mt-2">217</h2>
+                        <p id="kpiTotalSub" class="text-xs font-medium text-emerald-600 mt-2 flex items-center gap-1">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>Terakumulasi di 10 wilayah kelurahan</span>
+                        </p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-teal-50 text-teal-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI 2: Kelurahan Tertinggi -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-shadow relative overflow-hidden">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Kelurahan Tertinggi</p>
+                        <h2 id="kpiTopKelurahanName" class="font-display text-2xl sm:text-3xl font-extrabold text-navy-900 mt-2">Berok Nipah</h2>
+                        <p id="kpiTopKelurahanSub" class="text-xs font-semibold text-teal-700 mt-2 bg-teal-50 inline-block px-2.5 py-0.5 rounded-lg">
+                            72 Closing (33,2% Kontribusi)
+                        </p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-blue-50 text-blue-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI 3: Capaian Harian Tertinggi -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-shadow relative overflow-hidden">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Puncak Capaian Harian</p>
+                        <h2 id="kpiPeakDailyVal" class="font-display text-3xl sm:text-4xl font-extrabold text-navy-900 mt-2">111</h2>
+                        <p id="kpiPeakDailySub" class="text-xs font-semibold text-emerald-700 mt-2 bg-emerald-50 inline-block px-2.5 py-0.5 rounded-lg">
+                            7 Des 2026 (Puncak Harian)
+                        </p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50 text-emerald-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI 4: Agen Tertinggi -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-shadow relative overflow-hidden">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Agen Capaian Tertinggi</p>
+                        <h2 id="kpiTopAgentName" class="font-display text-xl sm:text-2xl font-extrabold text-navy-900 mt-2 leading-tight">Hapka Sabariyah</h2>
+                        <p id="kpiTopAgentSub" class="text-xs font-semibold text-amber-700 mt-2 bg-amber-50 inline-block px-2.5 py-0.5 rounded-lg">
+                            60 Closing &bull; Berok Nipah
+                        </p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-amber-50 text-amber-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Row 1: Grafik 1 (Bar Chart Kelurahan) & Grafik 3 (Doughnut Proporsi) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+            <!-- Grafik 1: Perbandingan Total Closing per Kelurahan -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-navy-900">Capaian Closing per Kelurahan</h3>
+                        <p class="text-xs text-slate-500">Urutan capaian tertinggi hingga terendah di Kecamatan Padang Barat</p>
+                    </div>
+                    <span id="badgeTotalKelurahan" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600 self-start">
+                        Total: 217 Closing
+                    </span>
+                </div>
+                <div class="relative w-full h-80 sm:h-96 flex-grow">
+                    <canvas id="kelurahanBarChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Grafik 3: Proporsi Kontribusi per Kelurahan (%) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col">
+                <div class="mb-4">
+                    <h3 class="font-display text-lg font-bold text-navy-900">Proporsi Kontribusi Wilayah</h3>
+                    <p class="text-xs text-slate-500">Persentase sebaran closing berdasarkan kelurahan</p>
+                </div>
+                <div class="relative w-full h-80 sm:h-96 flex-grow flex items-center justify-center">
+                    <canvas id="kelurahanDoughnutChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Row 2: Grafik 2 (Tren Harian) & Grafik 4 (Peringkat Agen dengan Filter) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Grafik 2: Tren Pertumbuhan Closing Harian -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col">
+                <div class="mb-4">
+                    <h3 class="font-display text-lg font-bold text-navy-900">Tren Pertumbuhan Closing Harian</h3>
+                    <p id="dailyTrendSubtitle" class="text-xs text-slate-500">Perkembangan akumulasi harian periode 3 – 7 Desember 2026</p>
+                </div>
+                <div class="relative w-full h-72 sm:h-80 flex-grow">
+                    <canvas id="dailyTrendChart"></canvas>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span id="dailyActiveDaysInfo">4 hari aktif input data</span>
+                    <span id="dailyAvgInfo" class="font-semibold text-teal-700">Rata-rata: 54,3 / hari aktif</span>
+                </div>
+            </div>
+
+            <!-- Grafik 4: Peringkat Capaian Agen / Tim dengan Filter Dropdown -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 id="agentChartTitle" class="font-display text-lg font-bold text-navy-900">Peringkat 10 Agen / Tim Tertinggi</h3>
+                        <p id="agentChartSubtitle" class="text-xs text-slate-500">Menampilkan kontributor terbaik di seluruh kelurahan</p>
+                    </div>
+
+                    <!-- Interactive Filter Dropdown (Dinamis mengikuti data terbaru) -->
+                    <div class="flex items-center gap-2">
+                        <label for="kelurahanFilter" class="text-xs font-semibold text-slate-600 whitespace-nowrap">Filter Wilayah:</label>
+                        <select id="kelurahanFilter" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm font-medium rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent cursor-pointer transition">
+                            <option value="ALL">Semua Kelurahan (Top 10)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="relative w-full h-80 sm:h-96 flex-grow">
+                    <canvas id="agentBarChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>&copy; 2026 Monitoring Pencapaian Perlinsos &mdash; Kecamatan Padang Barat.</p>
+            <p>Tampilan Grafik Publik Teragregasi &bull; Data Mentah Dilindungi</p>
+        </div>
+    </footer>
+
+    <!-- Dashboard Charts, Normalization & Realtime Sync Logic -->
+    <script>
+        Chart.register(ChartDataLabels);
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#475569';
+
+        // ==========================================
+        // KONFIGURASI GOOGLE SPREADSHEET REALTIME
+        // ==========================================
+        const SHEET_ID = '1xeIJnBcsBsiza-7OcgBhlMeCk8o90apMKt01xrnTfck';
+        const SHEET_GID = '209174878';
+        const REFRESH_INTERVAL_MS = 30000; // Auto-refresh setiap 30 detik
+
+        // ==========================================
+        // 1. FALLBACK DATASET (33 BARIS DATA AWAL)
+        // ==========================================
+        const FALLBACK_RAW_RECORDS = [
+            { tanggal: '12/3/2026', agen: 'Afriyanti', kelurahan: 'Kampung Jawa', closing: 7 },
+            { tanggal: '12/3/2026', agen: 'Antoni Arifin', kelurahan: 'Olo', closing: 1 },
+            { tanggal: '12/3/2026', agen: 'Lisa putri yeni', kelurahan: 'Belakang Tangsi', closing: 5 },
+            { tanggal: '12/3/2026', agen: 'Miranda Tika Aulana', kelurahan: 'Ujung Gurun', closing: 2 },
+            { tanggal: '12/3/2026', agen: 'Kevin Riandy', kelurahan: 'Olo', closing: 1 },
+            { tanggal: '12/3/2026', agen: 'Emelia Susanti', kelurahan: 'Padang pasir', closing: 6 },
+            { tanggal: '12/3/2026', agen: 'Yeni, Darmawan, rika, sri lince', kelurahan: 'Purus', closing: 14 },
+            { tanggal: '12/3/2026', agen: 'Netti Verawati', kelurahan: 'Padang Pasir', closing: 10 },
+            { tanggal: '12/3/2026', agen: 'Yuliana', kelurahan: 'Padang Pasir', closing: 2 },
+            { tanggal: '12/3/2026', agen: 'Dewi Mayasari', kelurahan: 'Kampung Jawa', closing: 11 },
+            { tanggal: '12/3/2026', agen: 'Kevin', kelurahan: 'Olo', closing: 5 },
+            { tanggal: '12/3/2026', agen: 'HANIVA', kelurahan: 'Kampung pondok', closing: 3 },
+            { tanggal: '12/4/2026', agen: 'Ronald Kanigara', kelurahan: 'Berok nipah', closing: 2 },
+            { tanggal: '12/4/2026', agen: 'Sri Utari SB', kelurahan: 'Padang Pasir', closing: 2 },
+            { tanggal: '12/4/2026', agen: 'Hapka Sabariyah', kelurahan: 'Berok nipah', closing: 8 },
+            { tanggal: '12/4/2026', agen: 'Azimar', kelurahan: 'Kampung Pondok', closing: 2 },
+            { tanggal: '12/4/2026', agen: 'Hafiza', kelurahan: 'Kampung Pondok', closing: 2 },
+            { tanggal: '12/4/2026', agen: 'Emelia Susanti', kelurahan: 'Padang pasir', closing: 4 },
+            { tanggal: '12/4/2026', agen: 'Ponikem', kelurahan: 'Berok Nipah', closing: 5 },
+            { tanggal: '12/4/2026', agen: 'LIDYA HADISMA', kelurahan: 'FLAMBOYAN BARU', closing: 2 },
+            { tanggal: '12/4/2026', agen: 'LISWITA SARI', kelurahan: 'UJUNG GURUN', closing: 8 },
+            { tanggal: '12/5/2026', agen: 'Dewi Sukma', kelurahan: 'Berok Nipah & Rimbo Kaluang', closing: 1 },
+            { tanggal: '12/5/2026', agen: 'Deasy Hamdani', kelurahan: 'Belakang Tangsi', closing: 1 },
+            { tanggal: '12/5/2026', agen: 'Lisa putri yeni', kelurahan: 'Belakang Tangsi', closing: 2 },
+            { tanggal: '12/7/2026', agen: 'Hapka Sabariyah', kelurahan: 'Berok nipah', closing: 52 },
+            { tanggal: '12/7/2026', agen: 'Ponikem', kelurahan: 'Berok Nipah', closing: 5 },
+            { tanggal: '12/7/2026', agen: 'Netti Verawati', kelurahan: 'Padang Pasir', closing: 13 },
+            { tanggal: '12/7/2026', agen: 'Afriyanti', kelurahan: 'Kampung Jawa', closing: 11 },
+            { tanggal: '12/7/2026', agen: 'Novi Yanti', kelurahan: 'ujung gurun', closing: 12 },
+            { tanggal: '12/7/2026', agen: 'HANIVA', kelurahan: 'Kampung Pondok', closing: 7 },
+            { tanggal: '12/7/2026', agen: 'Estia Maharani', kelurahan: 'Kampung Pondok', closing: 2 },
+            { tanggal: '12/7/2026', agen: 'LIDYA HADISMA', kelurahan: 'Flamboyan Baru', closing: 4 },
+            { tanggal: '12/7/2026', agen: 'Fifi suriyanti', kelurahan: 'Purus', closing: 2 },
+            { tanggal: '12/7/2026', agen: 'Camelia Salim', kelurahan: 'Purus', closing: 2 }
+        ];
+
+        // ==========================================
+        // 2. FUNGSI NORMALISASI DATA BERSIH
+        // ==========================================
+        function toTitleCaseSmart(str) {
+            if (!str) return '';
+            const acronyms = new Set(['SB', 'RT', 'RW', 'PKH', 'BPNT']);
+            return str
+                .trim()
+                .replace(/\s+/g, ' ')
+                .split(' ')
+                .map(word => {
+                    if (word === '&' || word === '-' || word === '/') return word;
+                    const cleanUpper = word.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+                    if (acronyms.has(cleanUpper)) return word.toUpperCase();
+                    return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+                })
+                .join(' ');
+        }
+
+        function normalizeKelurahan(raw) {
+            if (!raw) return 'Lainnya';
+            const cleaned = raw.trim().replace(/\s+/g, ' ');
+            const lower = cleaned.toLowerCase();
+            const map = {
+                'padang pasir': 'Padang Pasir',
+                'berok nipah': 'Berok Nipah',
+                'kampung pondok': 'Kampung Pondok',
+                'ujung gurun': 'Ujung Gurun',
+                'flamboyan baru': 'Flamboyan Baru',
+                'kampung jawa': 'Kampung Jawa',
+                'belakang tangsi': 'Belakang Tangsi',
+                'purus': 'Purus',
+                'olo': 'Olo',
+                'rimbo kaluang': 'Rimbo Kaluang',
+                'berok nipah & rimbo kaluang': 'Berok Nipah & Rimbo Kaluang'
+            };
+            return map[lower] || toTitleCaseSmart(cleaned);
+        }
+
+        function normalizeAgent(raw) {
+            if (!raw) return 'Anonim';
+            // Rapikan spasi dan koma jika nama tim digabung
+            const cleaned = raw.trim().replace(/\s*,\s*/g, ', ').replace(/\s+/g, ' ');
+            return toTitleCaseSmart(cleaned);
+        }
+
+        const BULAN_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const BULAN_FULL_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+        function parseFlexibleDate(val) {
+            if (!val) return null;
+            // Format Google Visualization: "Date(2026,11,3)" (bulan 0-indexed)
+            const gvizMatch = String(val).match(/Date\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+            if (gvizMatch) {
+                const y = parseInt(gvizMatch[1], 10);
+                const m = parseInt(gvizMatch[2], 10);
+                const d = parseInt(gvizMatch[3], 10);
+                return new Date(y, m, d);
+            }
+            // Format MM/DD/YYYY atau M/D/YYYY
+            const slashMatch = String(val).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+            if (slashMatch) {
+                const m = parseInt(slashMatch[1], 10) - 1;
+                const d = parseInt(slashMatch[2], 10);
+                const y = parseInt(slashMatch[3], 10);
+                return new Date(y, m, d);
+            }
+            // Format YYYY-MM-DD
+            const isoMatch = String(val).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (isoMatch) {
+                return new Date(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10));
+            }
+            const parsed = new Date(val);
+            return isNaN(parsed.getTime()) ? null : parsed;
+        }
+
+        function formatDateShort(dateObj) {
+            return `${dateObj.getDate()} ${BULAN_ID[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+        }
+
+        // ==========================================
+        // 3. AGREGASI DATA (MENYEMBUNYIKAN DATA MENTAH)
+        // ==========================================
+        let currentAggregatedState = {
+            totalClosing: 0,
+            kelurahanList: [],
+            dailyList: [],
+            agentList: [],
+            periodLabel: '3 – 7 Desember 2026'
+        };
+
+        function aggregateRecords(records) {
+            let totalClosing = 0;
+            const kelurahanMap = new Map();
+            const dailyMap = new Map();
+            const agentMap = new Map();
+
+            records.forEach(row => {
+                const closing = Number(row.closing) || 0;
+                if (closing <= 0) return;
+
+                const kel = normalizeKelurahan(row.kelurahan);
+                const agen = normalizeAgent(row.agen);
+                const dateObj = parseFlexibleDate(row.tanggal);
+
+                totalClosing += closing;
+
+                // Agregasi Kelurahan
+                kelurahanMap.set(kel, (kelurahanMap.get(kel) || 0) + closing);
+
+                // Agregasi Harian
+                if (dateObj) {
+                    const key = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+                    const existingDay = dailyMap.get(key) || { dateObj, label: formatDateShort(dateObj), total: 0 };
+                    existingDay.total += closing;
+                    dailyMap.set(key, existingDay);
+                }
+
+                // Agregasi Agen (gabungkan capaian agen yang sama, simpan wilayah utamanya)
+                const agentKey = agen.toLowerCase();
+                if (!agentMap.has(agentKey)) {
+                    agentMap.set(agentKey, {
+                        name: agen,
+                        total: 0,
+                        kelurahanCounts: new Map()
+                    });
+                }
+                const agEntry = agentMap.get(agentKey);
+                agEntry.total += closing;
+                agEntry.kelurahanCounts.set(kel, (agEntry.kelurahanCounts.get(kel) || 0) + closing);
+            });
+
+            // Urutkan Kelurahan tertinggi -> terendah
+            const kelurahanList = Array.from(kelurahanMap.entries())
+                .map(([name, total]) => ({ name, total }))
+                .sort((a, b) => b.total - a.total);
+
+            // Urutkan Harian kronologis
+            const dailyList = Array.from(dailyMap.values())
+                .sort((a, b) => a.dateObj - b.dateObj);
+
+            // Urutkan Agen tertinggi -> terendah
+            const agentList = Array.from(agentMap.values())
+                .map(item => {
+                    // Tentukan kelurahan dengan kontribusi terbanyak untuk agen tsb
+                    let primaryKel = '';
+                    let maxKelVal = -1;
+                    item.kelurahanCounts.forEach((val, k) => {
+                        if (val > maxKelVal) {
+                            maxKelVal = val;
+                            primaryKel = k;
+                        }
+                    });
+                    return {
+                        name: item.name,
+                        total: item.total,
+                        kelurahan: primaryKel,
+                        allKelurahan: Array.from(item.kelurahanCounts.keys())
+                    };
+                })
+                .sort((a, b) => b.total - a.total);
+
+            // Hitung rentang periode otomatis
+            let periodLabel = '3 – 7 Desember 2026';
+            if (dailyList.length > 0) {
+                const first = dailyList[0].dateObj;
+                const last = dailyList[dailyList.length - 1].dateObj;
+                if (first.getMonth() === last.getMonth() && first.getFullYear() === last.getFullYear()) {
+                    periodLabel = `${first.getDate()} – ${last.getDate()} ${BULAN_FULL_ID[last.getMonth()]} ${last.getFullYear()}`;
+                } else {
+                    periodLabel = `${formatDateShort(first)} – ${formatDateShort(last)}`;
+                }
+            }
+
+            return {
+                totalClosing,
+                kelurahanList,
+                dailyList,
+                agentList,
+                periodLabel
+            };
+        }
+
+        // ==========================================
+        // 4. INISIALISASI & UPDATE CHART INSTANCES
+        // ==========================================
+        const paletteColors = [
+            '#0f2942', '#0d9488', '#059669', '#0284c7', '#2563eb',
+            '#14b8a6', '#10b981', '#3b82f6', '#6366f1', '#64748b'
+        ];
+
+        // Chart 1: Kelurahan Bar
+        const ctxKelurahanBar = document.getElementById('kelurahanBarChart').getContext('2d');
+        const kelurahanBarChart = new Chart(ctxKelurahanBar, {
+            type: 'bar',
+            data: { labels: [], datasets: [{ label: 'Jumlah Closing', data: [], backgroundColor: [], borderRadius: 6, barPercentage: 0.72 }] },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: { padding: { right: 38 } },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#091b2e',
+                        padding: 12,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: (ctx) => {
+                                const total = currentAggregatedState.totalClosing || 1;
+                                return ` Capaian: ${ctx.parsed.x} closing (${((ctx.parsed.x / total) * 100).toFixed(1)}%)`;
+                            }
+                        }
+                    },
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'end',
+                        color: '#0f2942',
+                        font: { weight: 'bold', size: 12 },
+                        formatter: (value) => value
+                    }
+                },
+                scales: {
+                    x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0, font: { size: 11 } } },
+                    y: { grid: { display: false }, ticks: { font: { weight: '600', size: 11 }, color: '#1e293b' } }
+                }
+            }
+        });
+
+        // Chart 3: Kelurahan Doughnut
+        const ctxKelurahanDoughnut = document.getElementById('kelurahanDoughnutChart').getContext('2d');
+        const kelurahanDoughnutChart = new Chart(ctxKelurahanDoughnut, {
+            type: 'doughnut',
+            data: { labels: [], datasets: [{ data: [], backgroundColor: paletteColors, borderWidth: 2, borderColor: '#ffffff', hoverOffset: 8 }] },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '58%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle', padding: 12, font: { size: 11 } }
+                    },
+                    tooltip: {
+                        backgroundColor: '#091b2e',
+                        padding: 12,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: (ctx) => {
+                                const total = currentAggregatedState.totalClosing || 1;
+                                const val = ctx.parsed;
+                                const pct = ((val / total) * 100).toFixed(1);
+                                return ` ${ctx.label}: ${val} closing (${pct}%)`;
+                            }
+                        }
+                    },
+                    datalabels: {
+                        color: '#ffffff',
+                        font: { weight: 'bold', size: 11 },
+                        formatter: (value) => {
+                            const total = currentAggregatedState.totalClosing || 1;
+                            const pct = (value / total) * 100;
+                            return pct >= 5 ? pct.toFixed(1) + '%' : '';
+                        }
+                    }
+                }
+            }
+        });
+
+        // Chart 2: Daily Trend Line
+        const ctxDailyTrend = document.getElementById('dailyTrendChart').getContext('2d');
+        const gradientArea = ctxDailyTrend.createLinearGradient(0, 0, 0, 300);
+        gradientArea.addColorStop(0, 'rgba(13, 148, 136, 0.35)');
+        gradientArea.addColorStop(1, 'rgba(13, 148, 136, 0.0)');
+
+        const dailyTrendChart = new Chart(ctxDailyTrend, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Closing Harian',
+                    data: [],
+                    borderColor: '#0d9488',
+                    backgroundColor: gradientArea,
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.35,
+                    pointBackgroundColor: '#0f2942',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: { padding: { top: 24, right: 18, left: 10 } },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#091b2e',
+                        padding: 12,
+                        cornerRadius: 8,
+                        callbacks: { label: (ctx) => ` Capaian Harian: ${ctx.parsed.y} closing` }
+                    },
+                    datalabels: {
+                        align: 'top',
+                        offset: 6,
+                        color: '#0f2942',
+                        font: { weight: 'bold', size: 12 },
+                        formatter: (value) => value
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0, font: { size: 11 } } },
+                    x: { grid: { display: false }, ticks: { font: { weight: '600', size: 11 }, color: '#1e293b' } }
+                }
+            }
+        });
+
+        // Chart 4: Agent Bar
+        const ctxAgentBar = document.getElementById('agentBarChart').getContext('2d');
+        let currentFilteredAgents = [];
+        const agentBarChart = new Chart(ctxAgentBar, {
+            type: 'bar',
+            data: { labels: [], datasets: [{ label: 'Closing', data: [], backgroundColor: [], borderRadius: 6, barPercentage: 0.68 }] },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: { padding: { right: 38 } },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#091b2e',
+                        padding: 12,
+                        cornerRadius: 8,
+                        callbacks: {
+                            afterLabel: (ctx) => {
+                                const item = currentFilteredAgents[ctx.dataIndex];
+                                return item ? `Wilayah: ${item.allKelurahan.join(', ')}` : '';
+                            },
+                            label: (ctx) => ` Total Capaian: ${ctx.parsed.x} closing`
+                        }
+                    },
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'end',
+                        color: '#0f2942',
+                        font: { weight: 'bold', size: 12 },
+                        formatter: (value) => value
+                    }
+                },
+                scales: {
+                    x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0, font: { size: 11 } } },
+                    y: { grid: { display: false }, ticks: { font: { weight: '600', size: 11 }, color: '#1e293b' } }
+                }
+            }
+        });
+
+        function renderAgentChart(selectedKelurahan) {
+            const allAgents = currentAggregatedState.agentList;
+            if (selectedKelurahan === 'ALL') {
+                currentFilteredAgents = allAgents.slice(0, 10);
+                document.getElementById('agentChartTitle').textContent = 'Peringkat 10 Agen / Tim Tertinggi';
+                document.getElementById('agentChartSubtitle').textContent = 'Menampilkan kontributor terbaik di seluruh kelurahan';
+            } else {
+                currentFilteredAgents = allAgents.filter(item => item.allKelurahan.includes(selectedKelurahan));
+                document.getElementById('agentChartTitle').textContent = `Capaian Agen — Kel. ${selectedKelurahan}`;
+                document.getElementById('agentChartSubtitle').textContent = `Menampilkan kontributor terdata di wilayah ${selectedKelurahan}`;
+            }
+
+            const maxVal = currentFilteredAgents.length > 0 ? Math.max(...currentFilteredAgents.map(d => d.total)) : 10;
+            agentBarChart.data.labels = currentFilteredAgents.map(d => d.name);
+            agentBarChart.data.datasets[0].data = currentFilteredAgents.map(d => d.total);
+            agentBarChart.data.datasets[0].backgroundColor = currentFilteredAgents.map((_, idx) => idx === 0 ? '#059669' : '#0284c7');
+            agentBarChart.options.scales.x.suggestedMax = Math.ceil(maxVal * 1.18);
+            agentBarChart.update();
+        }
+
+        function updateDashboardUI(state) {
+            currentAggregatedState = state;
+            const { totalClosing, kelurahanList, dailyList, agentList, periodLabel } = state;
+
+            // Update Header Periode
+            document.getElementById('periodeHeaderLabel').innerHTML = `
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                Periode Data: ${periodLabel}
+            `;
+
+            // Update KPI 1: Total
+            document.getElementById('kpiTotalClosing').textContent = totalClosing.toLocaleString('id-ID');
+            document.getElementById('kpiTotalSub').querySelector('span').textContent = `Terakumulasi di ${kelurahanList.length} wilayah kelurahan`;
+            document.getElementById('badgeTotalKelurahan').textContent = `Total: ${totalClosing.toLocaleString('id-ID')} Closing`;
+
+            // Update KPI 2: Top Kelurahan
+            if (kelurahanList.length > 0) {
+                const topKel = kelurahanList[0];
+                const pct = totalClosing > 0 ? ((topKel.total / totalClosing) * 100).toFixed(1).replace('.', ',') : '0';
+                document.getElementById('kpiTopKelurahanName').textContent = topKel.name;
+                document.getElementById('kpiTopKelurahanSub').textContent = `${topKel.total} Closing (${pct}% Kontribusi)`;
+            }
+
+            // Update KPI 3: Peak Daily
+            if (dailyList.length > 0) {
+                const peakDay = [...dailyList].sort((a, b) => b.total - a.total)[0];
+                document.getElementById('kpiPeakDailyVal').textContent = peakDay.total.toLocaleString('id-ID');
+                document.getElementById('kpiPeakDailySub').textContent = `${peakDay.label} (Puncak Harian)`;
+            }
+
+            // Update KPI 4: Top Agent
+            if (agentList.length > 0) {
+                const topAg = agentList[0];
+                document.getElementById('kpiTopAgentName').textContent = topAg.name;
+                document.getElementById('kpiTopAgentSub').innerHTML = `${topAg.total} Closing &bull; ${topAg.kelurahan}`;
+            }
+
+            // Update Chart 1 (Kelurahan Bar)
+            const maxKel = kelurahanList.length > 0 ? kelurahanList[0].total : 10;
+            kelurahanBarChart.data.labels = kelurahanList.map(d => d.name);
+            kelurahanBarChart.data.datasets[0].data = kelurahanList.map(d => d.total);
+            kelurahanBarChart.data.datasets[0].backgroundColor = kelurahanList.map((_, idx) => idx === 0 ? '#0f2942' : (idx < 3 ? '#0d9488' : '#38bdf8'));
+            kelurahanBarChart.options.scales.x.suggestedMax = Math.ceil(maxKel * 1.18);
+            kelurahanBarChart.update();
+
+            // Update Chart 3 (Kelurahan Doughnut)
+            kelurahanDoughnutChart.data.labels = kelurahanList.map(d => d.name);
+            kelurahanDoughnutChart.data.datasets[0].data = kelurahanList.map(d => d.total);
+            kelurahanDoughnutChart.update();
+
+            // Update Chart 2 (Daily Trend)
+            const maxDay = dailyList.length > 0 ? Math.max(...dailyList.map(d => d.total)) : 10;
+            dailyTrendChart.data.labels = dailyList.map(d => d.label);
+            dailyTrendChart.data.datasets[0].data = dailyList.map(d => d.total);
+            dailyTrendChart.options.scales.y.suggestedMax = Math.ceil(maxDay * 1.18);
+            dailyTrendChart.update();
+
+            document.getElementById('dailyTrendSubtitle').textContent = `Perkembangan akumulasi harian periode ${periodLabel}`;
+            document.getElementById('dailyActiveDaysInfo').textContent = `${dailyList.length} hari aktif input data`;
+            const avgDaily = dailyList.length > 0 ? (totalClosing / dailyList.length).toFixed(1).replace('.', ',') : '0';
+            document.getElementById('dailyAvgInfo').textContent = `Rata-rata: ${avgDaily} / hari aktif`;
+
+            // Update Dropdown Filter Wilayah (Pertahankan pilihan user jika masih tersedia)
+            const filterSelect = document.getElementById('kelurahanFilter');
+            const prevSelected = filterSelect.value;
+            filterSelect.innerHTML = '<option value="ALL">Semua Kelurahan (Top 10)</option>';
+            kelurahanList.forEach(k => {
+                const opt = document.createElement('option');
+                opt.value = k.name;
+                opt.textContent = k.name;
+                filterSelect.appendChild(opt);
+            });
+            if (prevSelected !== 'ALL' && kelurahanList.some(k => k.name === prevSelected)) {
+                filterSelect.value = prevSelected;
+            } else {
+                filterSelect.value = 'ALL';
+            }
+
+            // Update Chart 4 (Agent Bar)
+            renderAgentChart(filterSelect.value);
+        }
+
+        // ==========================================
+        // 5. SINKRONISASI REALTIME VIA JSONP (BEBAS CORS)
+        // ==========================================
+        function setLiveStatus(mode, message, subtext) {
+            const dot = document.getElementById('liveIndicatorDot');
+            const statusEl = document.getElementById('liveStatusText');
+            const subEl = document.getElementById('lastUpdatedText');
+
+            dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+            if (mode === 'live') {
+                dot.classList.add('bg-emerald-400', 'animate-pulse');
+            } else if (mode === 'syncing') {
+                dot.classList.add('bg-sky-400', 'animate-ping');
+            } else {
+                dot.classList.add('bg-amber-400');
+            }
+            statusEl.textContent = message;
+            subEl.textContent = subtext;
+        }
+
+        function formatTimeNow() {
+            const now = new Date();
+            return now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        function parseGvizTable(gvizResponse) {
+            if (!gvizResponse || !gvizResponse.table || !gvizResponse.table.rows) {
+                throw new Error('Format tabel tidak valid');
+            }
+            const cols = gvizResponse.table.cols || [];
+            const rows = gvizResponse.table.rows || [];
+
+            // Deteksi indeks kolom secara dinamis berdasarkan label header (Tanggal, Nama Agen, Kelurahan, Closing)
+            let idxTanggal = 0, idxAgen = 1, idxKelurahan = 2, idxClosing = 3;
+            cols.forEach((col, i) => {
+                const label = (col.label || '').toLowerCase();
+                if (label.includes('tgl') || label.includes('tanggal') || label.includes('date')) idxTanggal = i;
+                else if (label.includes('agen') || label.includes('nama') || label.includes('petugas')) idxAgen = i;
+                else if (label.includes('kelurahan') || label.includes('wilayah')) idxKelurahan = i;
+                else if (label.includes('closing') || label.includes('jumlah') || label.includes('capaian') || label.includes('total')) idxClosing = i;
+            });
+
+            const parsedRecords = [];
+            rows.forEach(r => {
+                const cells = r.c || [];
+                const rawTanggal = cells[idxTanggal] ? (cells[idxTanggal].f || cells[idxTanggal].v) : '';
+                const rawAgen = cells[idxAgen] ? (cells[idxAgen].v || cells[idxAgen].f) : '';
+                const rawKelurahan = cells[idxKelurahan] ? (cells[idxKelurahan].v || cells[idxKelurahan].f) : '';
+                const rawClosing = cells[idxClosing] ? cells[idxClosing].v : 0;
+
+                // Lewati baris header jika terbaca sebagai data atau baris kosong
+                if (!rawAgen || String(rawAgen).toLowerCase().includes('nama agen')) return;
+                const numClosing = Number(String(rawClosing).replace(/[^0-9.-]/g, ''));
+                if (isNaN(numClosing) || numClosing <= 0) return;
+
+                parsedRecords.push({
+                    tanggal: rawTanggal,
+                    agen: String(rawAgen),
+                    kelurahan: String(rawKelurahan),
+                    closing: numClosing
+                });
+            });
+
+            return parsedRecords;
+        }
+
+        function fetchRealtimeSheetData() {
+            const refreshIcon = document.getElementById('refreshIcon');
+            refreshIcon.classList.add('animate-spin');
+            setLiveStatus('syncing', 'Menyinkronkan Data...', 'Mengambil pembaruan terbaru');
+
+            const callbackName = 'gvizCallback_' + Date.now();
+            const scriptId = 'gviz-jsonp-script';
+            const oldScript = document.getElementById(scriptId);
+            if (oldScript) oldScript.remove();
+
+            let isHandled = false;
+            const timeoutTimer = setTimeout(() => {
+                if (isHandled) return;
+                isHandled = true;
+                delete window[callbackName];
+                refreshIcon.classList.remove('animate-spin');
+                setLiveStatus('fallback', 'Mode Offline / Terbatas', `Terakhir cek: ${formatTimeNow()} (Klik Panduan)`);
+            }, 9000);
+
+            window[callbackName] = function(response) {
+                if (isHandled) return;
+                isHandled = true;
+                clearTimeout(timeoutTimer);
+                delete window[callbackName];
+                refreshIcon.classList.remove('animate-spin');
+
+                try {
+                    if (response.status === 'error') {
+                        throw new Error('Sheet tidak dapat diakses publik');
+                    }
+                    const liveRecords = parseGvizTable(response);
+                    if (liveRecords.length > 0) {
+                        const aggregated = aggregateRecords(liveRecords);
+                        updateDashboardUI(aggregated);
+                        setLiveStatus('live', 'LIVE • Google Sheet Terhubung', `Update: ${formatTimeNow()} (Auto 30 dtk)`);
+                    } else {
+                        throw new Error('Data kosong');
+                    }
+                } catch (err) {
+                    setLiveStatus('fallback', 'Mode Cadangan (Akses Terbatas)', `Cek akses publik Sheet • ${formatTimeNow()}`);
+                }
+            };
+
+            const script = document.createElement('script');
+            script.id = scriptId;
+            script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${callbackName}&gid=${SHEET_GID}&_=${Date.now()}`;
+            script.onerror = function() {
+                if (isHandled) return;
+                isHandled = true;
+                clearTimeout(timeoutTimer);
+                delete window[callbackName];
+                refreshIcon.classList.remove('animate-spin');
+                setLiveStatus('fallback', 'Mode Offline / Terbatas', `Gagal terhubung • ${formatTimeNow()}`);
+            };
+            document.body.appendChild(script);
+        }
+
+        // ==========================================
+        // 6. EVENT LISTENERS & INISIALISASI AWAL
+        // ==========================================
+        // Render awal seketika menggunakan dataset fallback yang sudah dinormalisasi
+        const initialAggregated = aggregateRecords(FALLBACK_RAW_RECORDS);
+        updateDashboardUI(initialAggregated);
+
+        // Jalankan fetch realtime pertama kali & set interval 30 detik
+        fetchRealtimeSheetData();
+        setInterval(fetchRealtimeSheetData, REFRESH_INTERVAL_MS);
+
+        // Tombol refresh manual
+        document.getElementById('manualRefreshBtn').addEventListener('click', fetchRealtimeSheetData);
+
+        // Filter wilayah agen
+        document.getElementById('kelurahanFilter').addEventListener('change', function(e) {
+            renderAgentChart(e.target.value);
+        });
+
+        // Toggle Panduan Cara Mengaktifkan Realtime
+        const guideBox = document.getElementById('realtimeGuideBox');
+        document.getElementById('toggleGuideBtn').addEventListener('click', () => {
+            guideBox.classList.toggle('hidden');
+        });
+        document.getElementById('closeGuideBtn').addEventListener('click', () => {
+            guideBox.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>
